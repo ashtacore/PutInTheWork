@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MainButtonDef>
+    <defName>PutInTheWork_Outlook</defName>
+    <label>Work Outlook</label>
+    <description>Review bleeding deadlines, fuel outlooks, work roles and recent work decisions.</description>
+    <tabWindowClass>PutInTheWork.OutlookTab</tabWindowClass>
+    <order>250</order>
+  </MainButtonDef>
+</Defs>

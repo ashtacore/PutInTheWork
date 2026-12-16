@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+/PutInTheWork/Assemblies/
+.vs/
+.idea/
+*.user
+*.suo
+*.zip
+*.rws
+*.log

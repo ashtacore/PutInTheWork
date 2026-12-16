@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Put In The Work</name>
+  <author>ashtacore</author>
+  <packageId>ashtacore.putinthework</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <description>Read-only bleeding and fuel outlooks for player home maps. Open Work Outlook to check bleeding, fuel and work roles, including categories from FSF Complex Jobs when installed. Harmony 3 enables a trace of recent work selections.</description>
+</ModMetaData>
