@@ -94,7 +94,31 @@ Equal<TestGiver?>(null, missingRoles["DoBillsMedicalHumanOperation"].Giver, "A d
 Equal<string?>(null, missingRoles["DoBillsMedicalHumanOperation"].Category, "Missing surgery has no inferred Doctor category");
 Equal<string?>(null, missingRoles["PlantsCut"].Category, "A loaded giver with no category remains unresolved");
 
-Console.WriteLine("All forecast and work-role checks passed.");
+Equal<int?>(null, SkillLevel(null, ["Mining"]), "Missing skill tracker leaves the corner blank");
+Equal<int?>(null, SkillLevel([("Mining", 7)], null), "Missing relevant skill definitions leave the corner blank");
+Equal<int?>(null, SkillLevel([("Mining", 7)], []), "Skillless work leaves the corner blank");
+Equal<int?>(null, SkillLevel([("Mining", 7)], ["Shooting"]), "Absent records leave the corner blank");
+Equal<int?>(0, SkillLevel([("Mining", 0)], ["Mining"]), "An existing skill at level zero is displayed");
+Equal<int?>(7, SkillLevel([("Mining", 7), ("Cooking", 20)], ["Mining", "Shooting"]),
+    "Absent and unrelated records are excluded from the average");
+Equal<int?>(7, SkillLevel([("Mining", 4), ("Construction", 8), ("Crafting", 8)],
+    ["Mining", "Construction", "Crafting"]), "All applicable records contribute to the rounded average");
+Equal<int?>(8, SkillLevel([("Mining", 8), ("Construction", 9)], ["Mining", "Construction"]),
+    "A .5 midpoint rounds down when the lower integer is even");
+Equal<int?>(8, SkillLevel([("Mining", 7), ("Construction", 8)], ["Mining", "Construction"]),
+    "A .5 midpoint rounds up when the upper integer is even");
+List<(string Skill, int Level)> changingSkills = [("Mining", 12)];
+List<string> changingWorkType = ["Mining"];
+Equal<int?>(12, SkillLevel(changingSkills, changingWorkType), "Read current skill level");
+changingSkills[0] = ("Mining", 13);
+Equal<int?>(13, SkillLevel(changingSkills, changingWorkType), "A later read sees a changed level");
+changingWorkType[0] = "Crafting";
+Equal<int?>(null, SkillLevel(changingSkills, changingWorkType), "A later read sees changed relevant skills");
+
+Console.WriteLine("All forecast, work-role and work skill level checks passed.");
+
+static int? SkillLevel(List<(string Skill, int Level)>? records, List<string>? relevantSkills) =>
+    WorkSkillLevel.Average(records, relevantSkills, static record => record.Skill, static record => record.Level);
 
 static Dictionary<string, ResolvedWorkRole<TestGiver, string>> Resolve(Dictionary<string, TestGiver> givers) =>
     WorkRoles.Resolve<TestGiver, string>(key => givers.GetValueOrDefault(key), giver => giver.Category)
