@@ -8,5 +8,6 @@
     <Compile Include="../Source/Forecast.cs" Link="Forecast.cs" />
     <Compile Include="../Source/WorkRoles.cs" Link="WorkRoles.cs" />
     <Compile Include="../Source/WorkSkillLevel.cs" Link="WorkSkillLevel.cs" />
+    <Compile Include="../Source/DispatchRules.cs" Link="DispatchRules.cs" />
   </ItemGroup>
 </Project>

@@ -115,7 +115,47 @@ Equal<int?>(13, SkillLevel(changingSkills, changingWorkType), "A later read sees
 changingWorkType[0] = "Crafting";
 Equal<int?>(null, SkillLevel(changingSkills, changingWorkType), "A later read sees changed relevant skills");
 
-Console.WriteLine("All forecast, work-role and work skill level checks passed.");
+foreach (var mode in Enum.GetValues<DispatchMode>())
+foreach (bool ordinary in new[] { false, true })
+foreach (bool natural in new[] { false, true })
+foreach (bool busy in new[] { false, true })
+foreach (bool protectedWork in new[] { false, true })
+{
+    bool expected = mode != DispatchMode.Monitor && ordinary && natural && !busy && !protectedWork;
+    Equal(expected, DispatchRules.CanRequest(mode, ordinary, natural, busy, protectedWork),
+        $"Request guard for {mode}, ordinary={ordinary}, natural={natural}, busy={busy}, protected={protectedWork}");
+}
+
+Equal(true, DispatchRules.PendingIsValid(DispatchMode.Predict, 89, 90, true), "Accepted work can wait for the next ordinary request");
+Equal(false, DispatchRules.PendingIsValid(DispatchMode.Predict, 90, 90, true), "Acceptance expires at its deadline");
+Equal(false, DispatchRules.PendingIsValid(DispatchMode.Predict, 89, 90, false), "A player order revokes acceptance");
+Equal(false, DispatchRules.PendingIsValid(DispatchMode.Monitor, 89, 90, true), "Monitor withdraws waiting orders");
+Equal(false, DispatchRules.PendingIsValid(DispatchMode.Auto, 89, 90, true), "Auto withdraws Predict commitments");
+
+var issuedJob = new object();
+Equal(true, DispatchRules.Owns(issuedJob, 123, issuedJob, 123), "The exact issued job is stoppable");
+Equal(false, DispatchRules.Owns(issuedJob, 123, issuedJob, 456), "A recycled job reference loses ownership");
+Equal(false, DispatchRules.Owns(issuedJob, 123, new object(), 123), "A matching ID alone does not confer ownership");
+Equal(false, DispatchRules.Owns(issuedJob, 123, null, 0), "Ended jobs lose ownership");
+
+Equal(true, DispatchRules.FuelDue(0), "Empty devices are in scope");
+Equal(true, DispatchRules.FuelDue(23.99), "Refill under one day is in scope");
+Equal(false, DispatchRules.FuelDue(24), "One full day is outside dispatch");
+Equal(false, DispatchRules.FuelDue(double.PositiveInfinity), "Unknown fuel deadlines are outside dispatch");
+Equal(false, DispatchRules.FuelDue(double.NaN), "Invalid fuel deadlines are outside dispatch");
+
+var rankedDispatch = new[] { (true, 1d, 1), (false, 4d, 2), (false, 4d, 1), (false, 2d, 3) }
+    .OrderBy(need => DispatchRules.Rank(need.Item1, need.Item2, need.Item3)).ToArray();
+Equal((false, 2d, 3), rankedDispatch[0], "Earliest bleeding deadline leads dispatch");
+Equal((false, 4d, 1), rankedDispatch[1], "Tied deadlines use the stable target ID");
+Equal((true, 1d, 1), rankedDispatch[^1], "Refueling follows bleeding care");
+
+var rankedWorkers = new[] { (true, 1, 1), (false, 16, 3), (false, 4, 5), (false, 4, 2) }
+    .OrderBy(worker => DispatchRules.RankWorker(worker.Item1, worker.Item2, worker.Item3)).ToArray();
+Equal((false, 4, 2), rankedWorkers[0], "Prefer a nearby idle worker with stable tie breaking");
+Equal((true, 1, 1), rankedWorkers[^1], "An idle worker leads a closer busy worker");
+
+Console.WriteLine("All forecast, work-role, work skill level and dispatch rule checks passed.");
 
 static int? SkillLevel(List<(string Skill, int Level)>? records, List<string>? relevantSkills) =>
     WorkSkillLevel.Average(records, relevantSkills, static record => record.Skill, static record => record.Level);

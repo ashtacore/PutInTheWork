@@ -1,6 +1,22 @@
 # Put In The Work
 
-A read-only work planning prototype for RimWorld 1.7. Open **Work Outlook** on a player home map. It does not issue orders, change priorities or create bills.
+Put In The Work is a RimWorld 1.7 playtest for bleeding care and direct refueling. The draggable panel on each home map lets you change modes without opening **Work Outlook**. Start with a separate test colony and Harmony 3 enabled.
+
+| Mode | What happens |
+| --- | --- |
+| Monitor | The mod observes work and makes no new assignments. This is the default. |
+| Predict | Review a proposed pawn and target. **Accept** lets the pawn take the task at the next eligible work opportunity. |
+| Full Auto | The mod can assign eligible tending and direct refueling without a click. It does not create bills, designate trees, or change Work priorities. |
+
+Use **Locate** to see the target. **Cancel** withdraws an accepted task before it starts. **Stop** interrupts the indicated mod-started job. Snooze, Cancel and Stop all set that target aside for one game hour. Vanilla can still assign the same work independently. Switching to Monitor withdraws pending requests and leaves current work running.
+
+Dispatch selects targets when a pawn reaches ordinary tending or refueling in its normal work search. Higher-priority work can come first. Predict holds one accepted request for up to 30 in-game minutes. If a patient needs immediate care, give a direct order. Emergency tending and rescue remain under the game's control.
+
+The playtest covers bleeding free colonists resting in beds and continuously burning, single-fuel wood or chemfuel devices with less than 24 hours remaining. The device's automatic refill trigger must allow refueling. The mod plans one refill per fuel type at a time. It does not gather or refine missing fuel.
+
+The mode is saved per map. Pending requests and the record of which jobs the mod started are cleared on reload. Use normal game controls for jobs already running when you load a save.
+
+## Work tab and detailed reports
 
 With Harmony 3 enabled, the **Work** tab shows passion in the lower-left corner and skill level in the lower-right. A single flame means minor passion and a double flame means major passion. For work types with several relevant skills, the flames show the strongest passion and the number shows the rounded average level. The center still controls work priority.
 
