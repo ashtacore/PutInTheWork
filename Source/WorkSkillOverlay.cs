@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
@@ -14,6 +15,7 @@ internal static class WorkSkillOverlay
     private const float WorkBoxSize = 25f;
     private const float CornerOverhang = 2f;
     private static GUIStyle? levelStyle;
+    private static GUIStyle? priorityStyle;
 
     static WorkSkillOverlay()
     {
@@ -38,7 +40,36 @@ internal static class WorkSkillOverlay
             ?? throw new MissingMethodException(nameof(WidgetsWork), nameof(WidgetsWork.DrawWorkBoxFor));
         MethodInfo postfix = typeof(WorkSkillOverlay).GetMethod(nameof(Postfix),
             BindingFlags.Static | BindingFlags.NonPublic)!;
-        new Harmony("ashtacore.putinthework.workskilllevels").Patch(original, postfix: new HarmonyMethod(postfix));
+        MethodInfo transpiler = typeof(WorkSkillOverlay).GetMethod(nameof(ResizePriority),
+            BindingFlags.Static | BindingFlags.NonPublic)!;
+        new Harmony("ashtacore.putinthework.workskilllevels").Patch(original,
+            postfix: new HarmonyMethod(postfix), transpiler: new HarmonyMethod(transpiler));
+    }
+
+    private static IEnumerable<CodeInstruction> ResizePriority(IEnumerable<CodeInstruction> instructions)
+    {
+        // Only replace the numeric label in DrawWorkBoxFor. Keep its color and input handling intact.
+        var code = new List<CodeInstruction>(instructions);
+        MethodInfo? label = typeof(Widgets).GetMethod(nameof(Widgets.Label), [typeof(Rect), typeof(string)]);
+        bool IsLabel(CodeInstruction instruction) => label != null && instruction.Calls(label);
+        int index = code.FindIndex(IsLabel);
+        if (index > 0 && index == code.FindLastIndex(IsLabel)
+            && code[index - 1].operand is MethodInfo { Name: nameof(GenString.ToStringCached) })
+        {
+            code[index].operand = typeof(WorkSkillOverlay).GetMethod(nameof(DrawPriority),
+                BindingFlags.Static | BindingFlags.NonPublic)!;
+        }
+        else
+            Log.Warning("[Put In The Work] Unrecognized Work box layout. Keeping the original priority label.");
+        return code;
+    }
+
+    private static void DrawPriority(Rect rect, string text)
+    {
+        priorityStyle ??= new GUIStyle { alignment = TextAnchor.MiddleCenter, fontSize = 16 };
+        rect.x -= 1f;
+        rect.y -= 1f;
+        GUI.Label(rect, text, priorityStyle);
     }
 
     private static void Postfix(float x, float y, Pawn p, WorkTypeDef wType, bool incapableBecauseOfCapacities,
@@ -56,7 +87,7 @@ internal static class WorkSkillOverlay
         levelStyle ??= new GUIStyle
         {
             alignment = TextAnchor.LowerRight,
-            fontSize = 8,
+            fontSize = 11,
             fontStyle = FontStyle.Bold
         };
 
