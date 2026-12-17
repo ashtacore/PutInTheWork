@@ -155,6 +155,21 @@ var rankedWorkers = new[] { (true, 1, 1), (false, 16, 3), (false, 4, 5), (false,
 Equal((false, 4, 2), rankedWorkers[0], "Prefer a nearby idle worker with stable tie breaking");
 Equal((true, 1, 1), rankedWorkers[^1], "An idle worker leads a closer busy worker");
 
+var scan = new DispatchScan(12);
+scan.Begin();
+for (int id = 1; id <= 12; id++)
+{
+    Equal(true, scan.TryCheck(id), "First twelve access checks fit the scan budget");
+    scan.Failed(id);
+}
+Equal(false, scan.TryCheck(13), "Thirteenth path check is deferred to bound cost");
+scan.Begin();
+for (int id = 1; id <= 12; id++)
+    Equal(false, scan.TryCheck(id), "Persistent access failures yield to later targets");
+Equal(true, scan.TryCheck(13), "Eligible thirteenth target gets a turn");
+scan.Begin();
+Equal(true, scan.TryCheck(1), "Previously blocked target is retried after a complete pass");
+
 Console.WriteLine("All forecast, work-role, work skill level and dispatch rule checks passed.");
 
 static int? SkillLevel(List<(string Skill, int Level)>? records, List<string>? relevantSkills) =>

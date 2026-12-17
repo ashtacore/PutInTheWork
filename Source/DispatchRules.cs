@@ -1,8 +1,41 @@
 using System;
+using System.Collections.Generic;
 
 namespace PutInTheWork;
 
 internal enum DispatchMode { Monitor, Predict, Auto }
+
+// Revisit successful targets each refresh. Defer failed path searches until
+// the remaining candidates have also had a turn, retaining deadline order.
+internal sealed class DispatchScan(int limit)
+{
+    private readonly HashSet<int> failed = new();
+    private int remaining;
+    private bool deferred;
+
+    internal void Begin()
+    {
+        if (!deferred)
+            failed.Clear();
+        deferred = false;
+        remaining = limit;
+    }
+
+    internal bool TryCheck(int id)
+    {
+        if (failed.Contains(id))
+            return false;
+        if (remaining == 0)
+        {
+            deferred = true;
+            return false;
+        }
+        remaining--;
+        return true;
+    }
+
+    internal void Failed(int id) => failed.Add(id);
+}
 
 internal static class DispatchRules
 {

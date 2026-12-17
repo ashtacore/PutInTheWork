@@ -68,19 +68,18 @@ public sealed partial class WorkDispatch
         var input = Event.current;
         if (input.type != EventType.Repaint)
             return;
-        if (panelPress.Action == PanelAction.Drag && panelMouseButton == 0)
+        // Mouse-up outside an ImmediateWindow is delivered to another window.
+        // Cancel on lost capture, never synthesize a click from the polled state.
+        if (panelMouseButton >= 0 && (!Input.GetMouseButton(panelMouseButton) ||
+            (panelPress.Action != PanelAction.Drag && !panelRect.Contains(input.mousePosition))))
         {
-            // The pointer can leave the handle between window events during a fast drag.
-            if (Input.GetMouseButton(0))
-            {
-                panelMoved = true;
-                panelPosition = input.mousePosition - panelDragOffset;
-            }
-            else
-            {
-                panelMouseButton = -1;
-                panelPress = default;
-            }
+            panelMouseButton = -1;
+            panelPress = default;
+        }
+        else if (panelPress.Action == PanelAction.Drag && panelMouseButton == 0)
+        {
+            panelMoved = true;
+            panelPosition = input.mousePosition - panelDragOffset;
         }
         if (panelMouseButton < 0)
             PanelRefresh(panelPresented && panelRect.Contains(input.mousePosition));

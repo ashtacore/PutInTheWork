@@ -11,6 +11,7 @@ public sealed partial class WorkDispatch
 {
     private static readonly WorkGiverDef? dispatchTend = DefDatabase<WorkGiverDef>.GetNamedSilentFail("DoctorTendToHumanlikes");
     private static readonly WorkGiverDef? dispatchRefuel = DefDatabase<WorkGiverDef>.GetNamedSilentFail("Refuel");
+    private readonly DispatchScan dispatchScan = new(DispatchTargetLimit);
 
     private void DispatchPlan(int now)
     {
@@ -29,8 +30,7 @@ public sealed partial class WorkDispatch
             .Where(need => !handling.Contains(need.Target) &&
                 !dispatchCooldowns.ContainsKey(need.Id) && !dispatchActive.ContainsKey(need.Id) &&
                 dispatchPending?.Need.Id != need.Id)
-            .OrderBy(need => DispatchRules.Rank(need.Fuel != null, need.Hours, need.Id))
-            .Take(DispatchTargetLimit);
+            .OrderBy(need => DispatchRules.Rank(need.Fuel != null, need.Hours, need.Id));
 
         var workers = map.mapPawns.FreeColonistsSpawned.Take(DispatchWorkerLimit)
             .Where(pawn => DispatchWorkerSafe(pawn, allowBusy: true)).ToArray();
@@ -45,6 +45,8 @@ public sealed partial class WorkDispatch
                 fuelPromised.Add(fuel);
         }
 
+        int blockedCards = 0;
+        dispatchScan.Begin();
         foreach (var need in needs)
         {
             string? blocker = DispatchDemandBlocker(need, out var liveNeed);
@@ -59,19 +61,26 @@ public sealed partial class WorkDispatch
             }
             if (blocker == null)
             {
+                if (!dispatchScan.TryCheck(need.Id))
+                    continue;
                 worker = workers.Where(pawn => !assigned.Contains(pawn) && DispatchGiverFor(need, pawn) != null)
                     .OrderBy(pawn => DispatchRules.RankWorker(!DispatchIdle(pawn),
                         (pawn.Position - need.Target.Position).LengthHorizontalSquared, pawn.thingIDNumber))
                     .Take(DispatchChecksPerTarget)
                     .FirstOrDefault(pawn => DispatchCanDo(need, pawn));
                 if (worker == null)
+                {
+                    dispatchScan.Failed(need.Id);
                     blocker = need.Target is Pawn { Downed: true }
                         ? "No eligible doctor can tend here. Check whether the patient needs rescue or a bed."
                         : need.Fuel != null
                             ? "No sampled worker can reach and reserve the device and usable fuel with their current work settings."
                             : "No sampled doctor can reach and tend with their current work settings.";
+                }
             }
 
+            if (blocker != null && ++blockedCards > DispatchTargetLimit)
+                continue;
             if (worker != null)
             {
                 assigned.Add(worker);
