@@ -2,7 +2,7 @@
 
 A read-only work planning prototype for RimWorld 1.7. Open **Work Outlook** on a player home map. It does not issue orders, change priorities or create bills.
 
-With Harmony 3 enabled, the **Work** tab shows each pawn’s skill level in the lower-right corner of the work box. For work types with several relevant skills, the number is their rounded average. A blank corner means no level is shown. The center still controls work priority.
+With Harmony 3 enabled, the **Work** tab shows passion in the lower-left corner and skill level in the lower-right. A single flame means minor passion and a double flame means major passion. For work types with several relevant skills, the flames show the strongest passion and the number shows the rounded average level. The center still controls work priority.
 
 - **Bleeding** sorts spawned free colonists by the game’s estimate of time until fatal blood loss. A current tending job indicates an attempt, not a guaranteed rescue. Refreshes every 120 game ticks.
 - **Fuel** estimates one day of wood and chemfuel demand under current conditions. The first devices projected to run out receive the first share of counted stock in the estimate. No stock is reserved by this mod. Check the listed device, paths and refueling settings before acting. Refreshes every 600 game ticks.

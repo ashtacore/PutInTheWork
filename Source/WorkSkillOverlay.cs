@@ -42,8 +42,61 @@ internal static class WorkSkillOverlay
             BindingFlags.Static | BindingFlags.NonPublic)!;
         MethodInfo transpiler = typeof(WorkSkillOverlay).GetMethod(nameof(ResizePriority),
             BindingFlags.Static | BindingFlags.NonPublic)!;
-        new Harmony("ashtacore.putinthework.workskilllevels").Patch(original,
+        var harmony = new Harmony("ashtacore.putinthework.workskilllevels");
+        harmony.Patch(original,
             postfix: new HarmonyMethod(postfix), transpiler: new HarmonyMethod(transpiler));
+
+        try
+        {
+            var background = AccessTools.Method(typeof(WidgetsWork), "DrawWorkBoxBackground",
+                [typeof(Rect), typeof(Pawn), typeof(WorkTypeDef)]);
+            harmony.Patch(background, transpiler: new HarmonyMethod(typeof(WorkSkillOverlay), nameof(MovePassions)));
+        }
+        catch (Exception error)
+        {
+            Log.Warning($"[Put In The Work] Keeping vanilla passion icons. {error.Message}");
+        }
+    }
+
+    private static IEnumerable<CodeInstruction> MovePassions(IEnumerable<CodeInstruction> instructions)
+    {
+        // Keep vanilla's passion selection and skip conditions. Only redirect the two flame draws.
+        var code = new List<CodeInstruction>(instructions);
+        var draw = typeof(GUI).GetMethod(nameof(GUI.DrawTexture), [typeof(Rect), typeof(Texture)]);
+        int FindIcon(string name) => code.FindIndex(i => i.operand is FieldInfo field &&
+            field.DeclaringType == typeof(WidgetsWork) && field.Name == name);
+        int minor = FindIcon("PassionWorkboxMinorIcon");
+        int major = FindIcon("PassionWorkboxMajorIcon");
+        bool CanReplace(int index) => index >= 0 && index + 1 < code.Count &&
+            draw != null && code[index + 1].Calls(draw);
+        if (!CanReplace(minor) || !CanReplace(major))
+        {
+            Log.Warning("[Put In The Work] Unrecognized Work box background. Keeping vanilla passion icons.");
+            return code;
+        }
+
+        code[minor].operand = AccessTools.Field(typeof(SkillUI), nameof(SkillUI.PassionMinorIcon));
+        code[major].operand = AccessTools.Field(typeof(SkillUI), nameof(SkillUI.PassionMajorIcon));
+        code[minor + 1].operand = code[major + 1].operand =
+            AccessTools.Method(typeof(WorkSkillOverlay), nameof(DrawPassion));
+        return code;
+    }
+
+    private static void DrawPassion(Rect corner, Texture icon)
+    {
+        // Vanilla supplies the lower-right quadrant. Mirror it and use the same margin as the level.
+        corner.x -= corner.width + CornerOverhang;
+        corner.y += CornerOverhang;
+        Color previous = GUI.color;
+        try
+        {
+            GUI.color = Color.white;
+            GUI.DrawTexture(corner, icon);
+        }
+        finally
+        {
+            GUI.color = previous;
+        }
     }
 
     private static IEnumerable<CodeInstruction> ResizePriority(IEnumerable<CodeInstruction> instructions)
