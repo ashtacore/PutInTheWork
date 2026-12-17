@@ -9,5 +9,5 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
-  <description>Read-only bleeding and fuel outlooks for player home maps. Open Work Outlook to check bleeding, fuel and work roles, including categories from FSF Complex Jobs when installed. Harmony 3 enables a trace of recent work selections.</description>
+  <description>Monitor bleeding and fuel on home maps. Switch to Predict for suggestions or Auto for hands-on testing of tending and direct refueling. Starts in Monitor. Open Work Outlook for forecasts, work roles and recent work selections. Use Harmony 3 for job dispatch and tracing.</description>
 </ModMetaData>

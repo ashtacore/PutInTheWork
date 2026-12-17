@@ -1,6 +1,6 @@
 # Put In The Work — mod proposal
 
-Research baseline is RimWorld 1.7.5028 rev893. See the [README](README.md) for the current read-only prototype. Automation remains a proposal. The requested outcomes are proactive shortage management, individual job targeting, skill-aware assignment, post-battle recovery and useful training without a wider Work tab. The policies and release order below are proposals.
+Research baseline is RimWorld 1.7.5028 rev893. See the [README](README.md) for the current playtest and its limits. The requested outcomes are proactive shortage management, individual job targeting, skill-aware assignment, post-battle recovery and useful training without a wider Work tab. The policies and release order below are proposals.
 
 **Project requirement.** Target RimWorld 1.7 and Harmony 3 only. Validate gameplay assumptions against installed definitions, code and eventually observed behavior. Cover direct wood consumption and chemfuel production. Provide three simple presets, per-scenario modes grouped under master switches and emergency staffing limits by job. Exact thresholds, defaults and control behavior below remain provisional.
 
@@ -98,6 +98,8 @@ Keep the vanilla Work tab. Enabled work defines who can help and ordinary priori
 - “Meals may run out in 8 h. Rice is available. Both cooking bills are suspended.”
 
 ### Automation controls
+
+**Playtest decision.** During a busy colony session the player could not keep Work Outlook open to evaluate recommendations. The next playtest uses an always-accessible map control. Monitor observes, Predict offers actions for approval, and Auto acts without approval on supported cases. Keep the active job visible and stoppable when the mode changes. Begin with tending and direct refueling. The advanced presets below remain future options. Compare outcomes against Monitor before expanding automation.
 
 | One-click preset | Behavior for enabled scenarios |
 |---|---|
